@@ -1,4 +1,11 @@
 <script>
+  const toc = document.querySelector<HTMLDetailsElement>('.field-post__toc-details');
+  if (toc) {
+    const desktop = matchMedia('(min-width: 861px)');
+    const syncToc = () => { toc.open = desktop.matches; };
+    syncToc();
+    desktop.addEventListener('change', syncToc);
+  }
   const article = document.querySelector('#article-content');
   for (const heading of article?.querySelectorAll<HTMLElement>('h1[id], h2[id], h3[id], h4[id], h5[id], h6[id]') ?? []) {
     if (!heading.id) continue;

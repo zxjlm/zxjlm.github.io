@@ -21,40 +21,18 @@
   line-height: 1.2;
 }
 
-.field-skip-link,
-.field-nav__more-link,
-.field-button,
-.field-kicker,
-.field-gate__eyebrow,
-.field-gate__tags span,
-.field-tag,
-.field-chip,
-.field-read-more,
-.field-date,
-.field-article-card__dates,
-.field-epiphany-card__body > span:last-child,
-.field-post__meta,
-.field-post__toc-card span,
-.field-post__toc-link,
-.field-post__pager-item h2,
-.field-markdown-link,
-.field-catalog__count,
-.field-category-item__count,
-.field-tagcloud__item,
-.field-timeline__year,
-.field-timeline__date,
-.argus-album-card__meta,
-.argus-album-card time,
-.argus-album-grid__live,
-.argus-lightbox__eyebrow,
-.argus-lightbox__meta dt,
-.field-footer {
-  @include pixel-type;
-}
-
 .field-button,
 .field-timeline__year {
   @include pixel-ui;
+}
+
+.field-kicker,
+.field-gate__eyebrow,
+.field-epiphany-card__body > span:last-child,
+.argus-album-grid__live,
+.argus-lightbox__eyebrow,
+.field-footer {
+  @include pixel-label;
 }
 
 .field-nav__links,
@@ -63,38 +41,62 @@
   font-family: var(--st-font-sans);
 }
 
+// Keep pixel lettering for decorative labels; reading aids use clear text.
 .field-skip-link,
 .field-nav__more-link,
-.field-kicker,
-.field-gate__eyebrow,
 .field-gate__tags span,
 .field-tag,
 .field-chip,
 .field-read-more,
 .field-date,
 .field-article-card__dates,
-.field-epiphany-card__body > span:last-child,
 .field-post__meta,
-.field-post__toc-card span,
+.field-post__toc-details summary,
 .field-post__toc-link,
 .field-post__pager-item h2,
 .field-markdown-link,
 .field-catalog__count,
 .field-category-item__count,
 .field-tagcloud__item,
-.field-timeline__year span,
 .field-timeline__date,
+.field-timeline__year span,
 .argus-album-card__meta,
 .argus-album-card time,
-.argus-album-grid__live,
-.argus-lightbox__eyebrow,
-.argus-lightbox__meta dt,
-.field-footer {
-  @include pixel-label;
+.argus-lightbox__meta dt {
+  font-family: var(--st-font-sans);
+  font-size: 13px;
+  font-weight: 400;
+  font-synthesis: initial;
+  -webkit-font-smoothing: auto;
+  -moz-osx-font-smoothing: auto;
+  letter-spacing: 0.01em;
+  line-height: 1.6;
+}
+
+.field-nav__more-link,
+.field-post__toc-details summary {
+  font-size: 14px;
 }
 
 .field-nav__more-link {
   line-height: 36px;
+}
+
+.field-post__toc-link {
+  font-size: 15px;
+}
+
+.field-date,
+.field-article-card__dates,
+.field-post__meta,
+.field-post__pager-item h2,
+.field-catalog__count,
+.field-category-item__count,
+.field-timeline__date,
+.field-timeline__year span,
+.argus-album-card time,
+.argus-lightbox__meta dt {
+  color: var(--st-text-secondary);
 }
 
 .field-chip,

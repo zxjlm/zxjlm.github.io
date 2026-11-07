@@ -18,8 +18,20 @@ const dialog = ref<HTMLElement | null>(null)
 const mounted = ref(false)
 const videoLoadFailed = ref(false)
 const imageAttempt = ref(0)
+const imageRequest = ref(0)
+const imageState = ref<'loading' | 'ready' | 'timeout' | 'error'>('loading')
+const thumbnailReady = ref(false)
 const imageSource = computed(() => imageAttempt.value === 0 ? photo.value?.previewPath : photo.value?.thumbnailPath)
 const failedImage = computed(() => imageAttempt.value > 1)
+const imageKey = computed(() => `${photo.value?.id}:${imageAttempt.value}:${imageRequest.value}`)
+const isImageMode = computed(() => photo.value && (!photo.value.livePhoto || videoLoadFailed.value))
+const imageMessage = computed(() => {
+  if (imageState.value === 'timeout') return '照片加载时间较长，可以重试或切换下一张。'
+  if (imageState.value === 'error') return '照片暂时无法加载，请重试或切换下一张。'
+  if (imageState.value === 'ready') return '当前显示缩略图，可重试加载高清照片。'
+  return imageAttempt.value ? '正在尝试加载缩略图…' : '正在加载照片…'
+})
+let imageTimer: ReturnType<typeof setTimeout> | undefined
 let shell: HTMLElement | null = null
 let previousFocusedElement: HTMLElement | null = null
 
@@ -65,6 +77,7 @@ function next() {
 }
 
 function onMediaError(event: Event, kind: 'video' | 'image') {
+  if (kind === 'image' && !isCurrentImage(event)) return
   const hadFocus = document.activeElement === event.currentTarget
   if (kind === 'video') {
     videoLoadFailed.value = true
@@ -74,6 +87,28 @@ function onMediaError(event: Event, kind: 'video' | 'image') {
     imageAttempt.value = 2
   }
   if (hadFocus) nextTick(() => dialog.value?.querySelector<HTMLElement>('.argus-lightbox__close')?.focus())
+}
+
+function clearImageTimer() {
+  if (imageTimer !== undefined) clearTimeout(imageTimer)
+  imageTimer = undefined
+}
+
+function isCurrentImage(event: Event) {
+  return (event.currentTarget as HTMLImageElement).dataset.request === imageKey.value
+}
+
+function onImageLoad(event: Event) {
+  if (!isCurrentImage(event)) return
+  clearImageTimer()
+  imageState.value = 'ready'
+}
+
+function retryImage() {
+  // The retry control disappears during loading; keep keyboard focus in the dialog.
+  dialog.value?.querySelector<HTMLElement>('.argus-lightbox__close')?.focus()
+  imageAttempt.value = 0
+  imageRequest.value++
 }
 
 function onKeydown(event: KeyboardEvent) {
@@ -192,6 +227,15 @@ watch(isOpen, syncFocus)
 watch(photo, () => {
   videoLoadFailed.value = false
   imageAttempt.value = 0
+  thumbnailReady.value = false
+}, { flush: 'sync' })
+watch([photo, imageAttempt, imageRequest, videoLoadFailed], (_value, _previous, onCleanup) => {
+  clearImageTimer()
+  imageState.value = failedImage.value ? 'error' : 'loading'
+  if (isImageMode.value && !failedImage.value) {
+    imageTimer = setTimeout(() => { imageState.value = 'timeout' }, 12000)
+  }
+  onCleanup(clearImageTimer)
 })
 
 onMounted(() => {
@@ -200,6 +244,7 @@ onMounted(() => {
 })
 
 onBeforeUnmount(() => {
+  clearImageTimer()
   if (isOpen.value)
     syncFocus(false)
   if (typeof document !== 'undefined')
@@ -230,7 +275,18 @@ onBeforeUnmount(() => {
         </button>
 
         <div class="argus-lightbox__image">
-          <div class="argus-lightbox__image-frame" :style="imageStyle">
+          <div class="argus-lightbox__image-frame" :style="imageStyle" :aria-busy="Boolean(isImageMode && imageState === 'loading')">
+            <img
+              v-if="isImageMode && photo.thumbnailPath"
+              :key="photo.id"
+              class="argus-lightbox__thumbnail"
+              :class="{ 'argus-lightbox__thumbnail--ready': thumbnailReady }"
+              :src="photo.thumbnailPath"
+              alt=""
+              aria-hidden="true"
+              @load="thumbnailReady = true"
+              @error="thumbnailReady = false"
+            >
             <video
               v-if="photo.livePhoto && !videoLoadFailed"
               :key="photo.id"
@@ -247,13 +303,21 @@ onBeforeUnmount(() => {
             />
             <img
               v-else-if="!failedImage"
+              :key="imageKey"
+              :data-request="imageKey"
+              class="argus-lightbox__photo"
+              :class="{ 'argus-lightbox__photo--ready': imageState === 'ready' }"
               :src="imageSource"
               :alt="photo.originalFilename || '照片'"
+              @load="onImageLoad"
               @error="onMediaError($event, 'image')"
               :width="photo.width"
               :height="photo.height"
             >
-            <p v-else class="argus-lightbox__unavailable" role="status">照片暂时无法加载。</p>
+          </div>
+          <div v-if="isImageMode && (imageState !== 'ready' || imageAttempt > 0)" class="argus-lightbox__feedback">
+            <p role="status">{{ imageMessage }}</p>
+            <button v-if="imageState === 'timeout' || imageState === 'error' || (imageState === 'ready' && imageAttempt > 0)" class="argus-lightbox__retry" type="button" @click="retryImage">重试加载照片</button>
           </div>
         </div>
 

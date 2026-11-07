@@ -29,6 +29,10 @@ const previewImages = {
       <div class="field-hero__overlay"></div>
       <div class="field-hero__content"><p class="field-kicker">Field notes</p><h1 id="field-hero-title" class="field-hero__title">{siteConfig.title}</h1><p class="field-hero__subtitle">{siteConfig.subtitle}</p><p class="field-hero__copy">思考、记录、无限进步。</p><div class="field-hero__actions"><a class="field-button field-button--dev" href={siteConfig.sections.tech.href}>DEV LOG</a><a class="field-button field-button--life" href={siteConfig.sections.notes.href}>LIFE LOG</a></div></div>
     </section>
+    <section class="field-section" aria-labelledby="field-latest-title">
+      <div class="field-section__head"><div><p class="field-kicker">Latest articles</p><h2 id="field-latest-title" class="field-section__title">Journal</h2><p class="field-section__summary">冒险日志</p></div></div>
+      <div class="field-latest-panel">{all.slice(0, 5).map(post => <a class="field-latest-row" href={postUrl(post)}><img class="field-latest-row__icon" src={(isLife(post) ? cameraIcon : notebookIcon).src} alt="" loading="lazy" /><span class="field-chip" data-kind={isLife(post) ? 'life' : 'dev'}>{isLife(post) ? '生活' : '开发'}</span><span class="field-latest-row__title">{post.data.title}</span><time class="field-date" datetime={post.data.date.toISOString()}>{formatDate(post.data.date)}</time><span aria-hidden="true">›</span></a>)}</div>
+    </section>
     <section class="field-section field-log-gates" aria-labelledby="field-log-gates-title">
       <div class="field-section__head"><div><p class="field-kicker">World entries</p><h2 id="field-log-gates-title" class="field-section__title">Balance</h2><p class="field-section__summary">均衡</p></div></div>
       <div class="field-gate-grid">
@@ -36,10 +40,6 @@ const previewImages = {
       </div>
     </section>
     <HomeAlbumFinds />
-    <section class="field-section" aria-labelledby="field-latest-title">
-      <div class="field-section__head"><div><p class="field-kicker">Latest articles</p><h2 id="field-latest-title" class="field-section__title">Journal</h2><p class="field-section__summary">冒险日志</p></div></div>
-      <div class="field-latest-panel">{all.slice(0, 5).map(post => <a class="field-latest-row" href={postUrl(post)}><img class="field-latest-row__icon" src={(isLife(post) ? cameraIcon : notebookIcon).src} alt="" loading="lazy" /><span class="field-chip" data-kind={isLife(post) ? 'life' : 'dev'}>{isLife(post) ? '生活' : '开发'}</span><span class="field-latest-row__title">{post.data.title}</span><time class="field-date" datetime={post.data.date.toISOString()}>{formatDate(post.data.date)}</time><span aria-hidden="true">›</span></a>)}</div>
-    </section>
     <section class="field-section field-camp-strip" aria-label="Field notes decorations"><img src={flowerDecor.src} alt="" loading="lazy" /><span></span><img src={compassIcon.src} alt="" loading="lazy" /><span></span><img src={rockDecor.src} alt="" loading="lazy" /></section>
   </div>
 </Base>

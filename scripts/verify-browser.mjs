@@ -37,6 +37,7 @@ try {
 
   await page.goto(at('/posts/2019-08-02-learning-sklearn-via-theory-1'));
   assert.ok(await page.locator('#article-content .katex').count());
+  await page.locator('.field-post__toc-details summary').click();
   assert.ok(await page.getByRole('navigation', { name: '文章目录' }).getByRole('link').count());
   await page.goto(at('/posts/2026-07-14-vps-proxy'));
   await page.getByRole('link', { name: '标题直链：问题背景' }).waitFor();
@@ -61,7 +62,7 @@ try {
   assert.equal(await close.evaluate(el => document.activeElement === el), true);
   assert.equal(await page.locator('.field-shell').evaluate(el => el.inert), true);
   assert.equal(await page.locator('body').evaluate(el => el.classList.contains('argus-lightbox-open')), true);
-  const image = dialog.locator('.argus-lightbox__image img');
+  const image = dialog.locator('.argus-lightbox__photo');
   const first = await image.getAttribute('src');
   await page.keyboard.press('ArrowRight');
   assert.notEqual(await image.getAttribute('src'), first);
