@@ -1,0 +1,85 @@
+---
+import { Image } from 'astro:assets';
+import bottle from '../assets/field-notes/camp/message-bottle.png';
+import ThemeIcon from './ThemeIcon.astro';
+import { posts, postUrl, formatDate } from '../lib/posts';
+import { htmlToSearchText } from '../lib/search-text';
+const all = (await posts()).toSorted((a, b) => b.data.date.getTime() - a.data.date.getTime());
+// Keep the homepage's five newest entries out of the bottle when possible.
+const pool = (all.length > 5 ? all.slice(5) : all).map(post => ({
+  title: post.data.title, href: postUrl(post), date: formatDate(post.data.date),
+  excerpt: (post.data.description || post.data.excerpt || htmlToSearchText(post.rendered?.html ?? '')).slice(0, 140) || '有些想法留在了旧时光里，等着下一位路过的人。',
+}));
+---
+{pool.length > 0 && <div class="drift-bottle" data-drift-pool={JSON.stringify(pool)}>
+  <button class="drift-bottle__trigger" type="button" aria-haspopup="dialog" aria-label="捞起漂流瓶，发现一篇随机旧文">
+    <Image src={bottle} width={96} height={96} alt="" />
+    <span>岸边来信 · 捞一封旧时光</span>
+  </button>
+  <dialog class="drift-letter" aria-label="漂流瓶中的旧文">
+    <button class="drift-letter__close field-icon-button" type="button" aria-label="收起来信"><ThemeIcon name="close" /></button>
+    <div class="drift-letter__stamp" aria-hidden="true"><Image src={bottle} width={80} height={80} alt="" /></div>
+    <p class="field-kicker">A letter from the past</p>
+    <p class="drift-letter__date" data-letter-date></p>
+    <h2 data-letter-title aria-live="polite"></h2>
+    <p class="drift-letter__excerpt" data-letter-excerpt></p>
+    <p class="drift-letter__note">时间把这篇手记，送到了你面前。</p>
+    <div class="drift-letter__actions">
+      <a class="field-button field-button--dev" data-letter-link href={pool[0].href}>打开这篇手记 <span aria-hidden="true">↗</span></a>
+      {pool.length > 1 && <button class="drift-letter__again" type="button">再捞一封 <span aria-hidden="true">↻</span></button>}
+    </div>
+  </dialog>
+  <noscript><a href="/archives/">沿着归档寻找旧手记 →</a></noscript>
+</div>}
+<script>
+  interface Letter { title: string; href: string; date: string; excerpt: string }
+  for (const container of document.querySelectorAll<HTMLElement>('[data-drift-pool]')) {
+    const pool: Letter[] = JSON.parse(container.dataset.driftPool!);
+    const dialog = container.querySelector<HTMLDialogElement>('dialog')!;
+    const trigger = container.querySelector<HTMLButtonElement>('.drift-bottle__trigger')!;
+    let remaining: Letter[] = [];
+    let previous: Letter | undefined;
+    function draw() {
+      if (!remaining.length) {
+        remaining = [...pool];
+        for (let i = remaining.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [remaining[i], remaining[j]] = [remaining[j], remaining[i]];
+        }
+        if (remaining.length > 1 && remaining.at(-1)?.href === previous?.href) [remaining[0], remaining[remaining.length - 1]] = [remaining[remaining.length - 1], remaining[0]];
+      }
+      const letter = remaining.pop()!;
+      previous = letter;
+      container.querySelector('[data-letter-date]')!.textContent = `寄自 ${letter.date}`;
+      container.querySelector('[data-letter-title]')!.textContent = letter.title;
+      container.querySelector('[data-letter-excerpt]')!.textContent = letter.excerpt;
+      container.querySelector<HTMLAnchorElement>('[data-letter-link]')!.href = letter.href;
+    }
+    trigger.addEventListener('click', () => { draw(); dialog.showModal(); });
+    container.querySelector('.drift-letter__again')?.addEventListener('click', draw);
+    container.querySelector('.drift-letter__close')!.addEventListener('click', () => dialog.close());
+    dialog.addEventListener('click', event => { if (event.target === dialog) { const r = dialog.getBoundingClientRect(); if (event.clientX < r.left || event.clientX > r.right || event.clientY < r.top || event.clientY > r.bottom) dialog.close(); } });
+    dialog.addEventListener('close', () => trigger.focus({ preventScroll: true }));
+  }
+</script>
+<style>
+  :global(body:has(.drift-letter[open])) { overflow: hidden; }
+  .drift-bottle__trigger { display: grid; justify-items: center; border: 0; padding: 0 12px 10px; background: none; color: var(--st-text-primary); cursor: pointer; }
+  .drift-bottle__trigger img { width: 86px; height: 86px; image-rendering: pixelated; transform: rotate(-8deg); transition: transform .25s; }
+  .drift-bottle__trigger > span { border: 1px solid var(--st-border-default); border-radius: 4px; padding: 6px 10px; background: var(--st-bg-surface); font: 12px var(--st-font-sans); white-space: nowrap; }
+  .drift-bottle__trigger:hover img, .drift-bottle__trigger:focus-visible img { transform: translateY(-6px) rotate(3deg); }
+  .drift-bottle__trigger:focus-visible { outline: 2px solid var(--st-c-link); outline-offset: 5px; border-radius: 8px; }
+  .drift-letter { width: min(560px, calc(100vw - 40px)); box-sizing: border-box; max-height: calc(100dvh - 40px); overflow: auto; border: 1px solid var(--st-border-strong); border-radius: 8px; padding: 48px; background: var(--st-bg-surface); color: var(--st-text-primary); box-shadow: 0 32px 100px #0005; }
+  .drift-letter::backdrop { background: #07111cc9; backdrop-filter: blur(6px); }
+  .drift-letter__close { position: absolute; top: 14px; right: 14px; }
+  .drift-letter__stamp { display: flex; justify-content: flex-end; margin-bottom: 12px; border-bottom: 1px dashed var(--st-border-strong); padding-bottom: 18px; }
+  .drift-letter__stamp img { width: 60px; height: 60px; image-rendering: pixelated; transform: rotate(12deg); }
+  .drift-letter__date { color: var(--st-text-secondary); font: 13px var(--st-font-mono); }
+  .drift-letter h2 { margin: 16px 0; font: 600 28px/1.4 var(--st-font-serif); }
+  .drift-letter__excerpt { line-height: 1.9; }
+  .drift-letter__note { margin-top: 28px; color: var(--st-text-secondary); font-size: 13px; }
+  .drift-letter__actions { display: flex; flex-wrap: wrap; gap: 20px; align-items: center; margin-top: 28px; }
+  .drift-letter__actions .field-button { font: 14px var(--st-font-sans); }
+  .drift-letter__again { min-height: 44px; border: 0; background: none; color: var(--st-c-link); cursor: pointer; font: 14px var(--st-font-sans); }
+  @media (prefers-reduced-motion: reduce) { .drift-bottle__trigger img { transition: none; } }
+</style>

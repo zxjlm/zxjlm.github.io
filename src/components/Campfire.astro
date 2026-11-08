@@ -1,0 +1,36 @@
+---
+import { Image } from 'astro:assets';
+import campfire from '../assets/field-notes/camp/campfire.png';
+---
+<button class="campfire" type="button" data-campfire aria-label="拨动营火，切换昼夜" aria-pressed="false">
+  <span class="campfire__glow" aria-hidden="true"></span>
+  <Image src={campfire} width={112} height={112} alt="" class="campfire__sprite" />
+  <span class="campfire__hint" data-campfire-label>拨动营火 · 切换昼夜</span>
+</button>
+<script>
+  import { toggleTheme } from '../lib/theme';
+  const fires = document.querySelectorAll<HTMLButtonElement>('[data-campfire]');
+  const sync = () => {
+    const dark = document.documentElement.classList.contains('dark');
+    for (const fire of fires) {
+      fire.setAttribute('aria-pressed', String(dark));
+      fire.setAttribute('aria-label', dark ? '收起营火，迎接白昼' : '点亮营火，夜幕降临');
+      fire.querySelector('[data-campfire-label]')!.textContent = dark ? '收起营火 · 迎接白昼' : '点亮营火 · 夜幕降临';
+    }
+  };
+  fires.forEach(fire => fire.addEventListener('click', () => { toggleTheme(); sync(); }));
+  sync();
+  new MutationObserver(sync).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
+</script>
+<style>
+  .campfire { position: relative; display: grid; justify-items: center; border: 0; padding: 0 12px 10px; background: none; color: var(--st-text-primary); cursor: pointer; isolation: isolate; }
+  .campfire__sprite { width: 96px; height: 96px; image-rendering: pixelated; filter: saturate(.65); transition: filter .3s, transform .3s; }
+  .campfire__glow { position: absolute; z-index: -1; inset: 8px 0 16px; border-radius: 50%; background: radial-gradient(ellipse, #e9ac4a4d, transparent 68%); opacity: .4; transition: opacity .3s; }
+  :global(.dark) .campfire__glow { opacity: 1; }
+  :global(.dark) .campfire__sprite { filter: saturate(.9) drop-shadow(0 0 10px #d88d3133); }
+  .campfire__hint { border: 1px solid var(--st-border-default); border-radius: 4px; padding: 6px 10px; background: var(--st-bg-surface); font-family: var(--st-font-sans); font-size: 12px; white-space: nowrap; }
+  .campfire:hover .campfire__sprite, .campfire:focus-visible .campfire__sprite { transform: translateY(-5px); }
+  .campfire:active .campfire__sprite { transform: translateY(-3px) scale(.94); }
+  .campfire:focus-visible { outline: 2px solid var(--st-c-link); outline-offset: 5px; border-radius: 8px; }
+  @media (prefers-reduced-motion: reduce) { .campfire__sprite, .campfire__glow { transition: none; } }
+</style>

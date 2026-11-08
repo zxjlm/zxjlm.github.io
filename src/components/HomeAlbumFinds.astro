@@ -1,6 +1,7 @@
 ---
 import AlbumImage from './AlbumImage.astro';
 import { albums, homeAlbumPhotos } from '../lib/albums';
+import { siteConfig } from '../site.config';
 
 const { photos, random } = homeAlbumPhotos(albums().entries);
 const randomPool = random ? JSON.stringify(photos) : undefined;
@@ -26,7 +27,13 @@ const randomPool = random ? JSON.stringify(photos) : undefined;
       </a>
     ))}
   </div>}
+  {siteConfig.albums.gamePhotography.length > 0 && <a class="field-game-discovery" href="/albums/#game-photography"><span class="field-kicker">Bonus stage</span><span>还有一些风景，藏在游戏世界里。</span><span>打开游戏摄影陈列柜 ↗</span></a>}
 </section>
+<style>
+  .field-game-discovery { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; margin-top: 18px; padding: 18px 22px; border: 1px dashed var(--st-border-strong); border-radius: 5px; color: var(--st-text-secondary); font-size: 13px; }
+  .field-game-discovery span:last-child { margin-left: auto; color: var(--st-c-link); }
+  .field-game-discovery:hover { background: var(--st-bg-surface); }
+</style>
 <script>
   const grid = document.querySelector<HTMLElement>('[data-photo-pool]');
   if (grid?.dataset.photoPool) {

@@ -1,0 +1,20 @@
+---
+import { albumDate, albumDateSummary } from '../lib/albums';
+interface Props { photos: Array<{ capturedAt: string }>; publishedAt?: string | null; updatedAt?: string | null }
+const { photos, publishedAt, updatedAt } = Astro.props;
+const captured = albumDateSummary(photos);
+const published = albumDate(publishedAt);
+const updated = !published && albumDate(updatedAt);
+---
+<dl class="album-dates">
+  <div><dt>拍摄</dt><dd>{captured || '时间未记录'}</dd></div>
+  {published && <div><dt>发布</dt><dd><time datetime={publishedAt!}>{published}</time></dd></div>}
+  {updated && <div><dt>更新</dt><dd><time datetime={updatedAt!}>{updated}</time></dd></div>}
+</dl>
+<style>
+  .album-dates { display: flex; flex-wrap: wrap; gap: 6px 24px; margin: 14px 0 0; color: var(--st-text-secondary); font: 12px/1.7 var(--st-font-sans); }
+  .album-dates > div { display: flex; gap: 8px; }
+  .album-dates dt { opacity: .8; }
+  .album-dates dd { margin: 0; }
+  .album-dates time { display: inline; margin: 0; font: inherit; color: inherit; }
+</style>

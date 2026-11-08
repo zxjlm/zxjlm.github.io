@@ -1,6 +1,7 @@
 import { siteConfig } from '../site.config';
 import { mediaUrl, readAlbumDetail, readAlbumIndex } from './album-manifests';
 import type { ArgusAlbumManifest, ArgusAlbumPhoto, ArgusAlbumSummaryManifest } from '../types/albums';
+export { albumDate, albumDateSummary } from './album-dates';
 
 const str = (value: unknown) => typeof value === 'string' || typeof value === 'number' ? String(value) : '';
 const tags = (value: unknown) => Array.isArray(value) ? value.filter((tag): tag is string => typeof tag === 'string') : [];
@@ -45,19 +46,6 @@ export function albumPhotos(album: ArgusAlbumManifest): ArgusAlbumPhoto[] {
       journalExcerpt: str(photo.journal_excerpt),
     }];
   });
-}
-
-export function albumDate(value?: string | null) {
-  if (typeof value !== 'string') return '';
-  const date = new Date(value);
-  if (!Number.isFinite(date.getTime())) return '';
-  return new Intl.DateTimeFormat(siteConfig.lang, { dateStyle: 'medium', timeZone: siteConfig.timeZone }).format(date);
-}
-
-export function albumDateSummary(photos: ArgusAlbumPhoto[], updatedAt?: string | null) {
-  const dates = photos.map(photo => photo.capturedAt.slice(0, 10)).filter(date => /^\d{4}-\d{2}-\d{2}$/.test(date)).sort();
-  if (!dates.length) return albumDate(updatedAt);
-  return [...new Set([albumDate(dates[0]), albumDate(dates.at(-1))])].filter(Boolean).join(' - ');
 }
 
 export function albumCoverSources(album: ArgusAlbumSummaryManifest) {

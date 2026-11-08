@@ -16,7 +16,7 @@
     "travel:maps": "node scripts/travel-maps.mjs",
     "travel:maps:check": "node scripts/travel-maps.mjs --check",
     "verify:paths": "node scripts/verify-paths.mjs",
-    "verify:browser": "node scripts/verify-browser.mjs && node scripts/verify-search.mjs && node scripts/verify-travel-browser.mjs && node scripts/verify-priority-ux.mjs",
+    "verify:browser": "node scripts/verify-browser.mjs && node scripts/verify-search.mjs && node scripts/verify-travel-browser.mjs && node scripts/verify-priority-ux.mjs && node scripts/verify-camp.mjs",
     "new": "node scripts/new-post.mjs",
     "verify:links": "node scripts/verify-links.mjs",
     "verify:metadata": "node scripts/verify-metadata.mjs",

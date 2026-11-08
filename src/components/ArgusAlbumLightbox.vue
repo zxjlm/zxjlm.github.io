@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import type { ArgusAlbumPhoto } from '../types/albums'
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { albumDate } from '../lib/album-dates'
 
 const props = defineProps<{
   photos: ArgusAlbumPhoto[]
@@ -51,7 +52,7 @@ const metadata = computed(() => {
     return []
 
   return [
-    ['Date', current.capturedAt.slice(0, 10)],
+    ['拍摄日期', albumDate(current.capturedAt)],
     ['Place', current.city],
     ['Camera', current.camera],
     ['Lens', current.lens],

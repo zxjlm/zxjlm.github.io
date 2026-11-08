@@ -76,7 +76,7 @@ try {
   page.off('request', trackOrdinary);
 
   assert.equal((await page.goto(at('/does-not-exist-for-migration'))).status(), 404);
-  await page.getByRole('heading', { name: '这里已经超出地图范围。' }).waitFor();
+  await page.getByRole('heading', { name: /这条路，\s*还没有留下足迹。/ }).waitFor();
   console.log('Chromium: mobile menu, persisted theme, static math/TOC, Mermaid, lightbox keys and focus, ordinary-page map isolation, real 404.');
 } finally {
   await browser.close();

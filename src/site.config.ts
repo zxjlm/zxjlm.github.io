@@ -36,8 +36,11 @@ export const siteConfig = {
   albums: {
     indexPath: '/albums/index.json',
     title: '相册',
-    description: '从 Argus 发布的照片记录。',
+    description: '旅途、日常，以及游戏世界里停下来的瞬间。',
     featured: { enable: false, limit: 6 },
+    gamePhotography: [
+      { slug: '7ce239de-a92b-4bd1-bbc7-a9fa2ed62074', game: '地平线', note: '握住方向盘，也偶尔放下。留一点时间，给沿途的风景。' },
+    ],
   },
   social: [
     { label: 'RSS', href: '/atom.xml', icon: 'rss' },

@@ -29,9 +29,21 @@ import Catalog from '../components/Catalog.astro';
     background: var(--st-bg-surface);
   }
   #article-search-results { margin-top: 1.5rem; }
+  #article-search-results :global(mark) { border-radius: 2px; padding: 0 .08em; background: color-mix(in srgb, var(--st-life-primary) 32%, transparent); color: inherit; box-shadow: inset 0 -1px var(--st-life-primary); }
 </style>
 <script>
   import { findArticles, prepareSearch, type SearchEntry } from '../lib/search';
+  import { searchHighlights } from '../lib/search-highlights';
+
+  function highlight(element: HTMLElement, text: string, query: string) {
+    for (const part of searchHighlights(text, query)) {
+      if (part.matched) {
+        const mark = document.createElement('mark');
+        mark.textContent = part.text;
+        element.append(mark);
+      } else element.append(document.createTextNode(part.text));
+    }
+  }
 
   const form = document.querySelector<HTMLFormElement>('#article-search')!;
   const input = document.querySelector<HTMLInputElement>('#article-query')!;
@@ -80,11 +92,11 @@ import Catalog from '../components/Catalog.astro';
         title.className = 'field-article-card__title';
         const link = document.createElement('a');
         link.href = entry.href;
-        link.textContent = entry.title;
+        highlight(link, entry.title, query);
         title.append(link);
         const summary = document.createElement('p');
         summary.className = 'field-article-card__excerpt';
-        summary.textContent = snippet;
+        highlight(summary, snippet, query);
         item.append(date, title, summary);
         return item;
       });

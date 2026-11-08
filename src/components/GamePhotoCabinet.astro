@@ -1,0 +1,62 @@
+---
+import AlbumImage from './AlbumImage.astro';
+import AlbumDates from './AlbumDates.astro';
+import { albumDetail, albumPhotos, albumUrl } from '../lib/albums';
+import { siteConfig } from '../site.config';
+import type { ArgusAlbumSummaryManifest } from '../types/albums';
+interface Props { entries: ArgusAlbumSummaryManifest[] }
+const { entries } = Astro.props;
+const games = siteConfig.albums.gamePhotography.flatMap(game => {
+  const summary = entries.find(album => album.slug === game.slug);
+  if (!summary) return [];
+  const detail = albumDetail(summary);
+  if (!detail) return [];
+  const photos = albumPhotos(detail);
+  const cover = photos.find(photo => photo.id === detail.cover_photo_id) ?? photos[0];
+  const showcase = cover ? [cover, ...photos.filter(photo => photo.id !== cover.id)].slice(0, 3) : [];
+  return photos.length ? [{ ...game, summary, photos, showcase }] : [];
+});
+---
+{games.length > 0 && <section class="game-cabinet" id="game-photography" aria-labelledby="game-cabinet-title">
+  <header class="game-cabinet__header">
+    <div><p class="field-kicker">The other viewfinder</p><h2 id="game-cabinet-title">游戏摄影陈列柜</h2></div>
+    <p>不必抵达真实的远方，<br />也能带回一束光。</p>
+  </header>
+  {games.map((game, index) => <article class="game-cabinet__exhibit">
+    <a class="game-cabinet__frames" href={albumUrl(game.slug)} aria-label={`走进 ${game.game} 的游戏摄影相册`}>
+      {game.showcase.map((photo, photoIndex) => <figure class:list={['game-cabinet__frame', photoIndex === 0 && 'game-cabinet__frame--main']} style={photoIndex === 0 ? { backgroundImage: `url(${JSON.stringify(photo.thumbnailPath)})` } : undefined}>
+        <AlbumImage src={photoIndex === 0 ? photo.previewPath : photo.thumbnailPath} fallback={photoIndex === 0 ? photo.thumbnailPath : photo.previewPath} alt={`${game.game} · 游戏摄影 ${photoIndex + 1}`} />
+        <figcaption><span>FRAME {String(photoIndex + 1).padStart(2, '0')}</span><span aria-hidden="true">＋</span></figcaption>
+      </figure>)}
+      <span class="game-cabinet__open">走进这个世界 <span aria-hidden="true">↗</span></span>
+    </a>
+    <div class="game-cabinet__label">
+      <div class="game-cabinet__number" aria-hidden="true">{String(index + 1).padStart(2, '0')}</div>
+      <div><p class="game-cabinet__badge">游戏内摄影 · VIRTUAL WORLD</p><h3>{game.game}</h3><p>{game.note}</p><AlbumDates photos={game.photos} publishedAt={game.summary.published_at} updatedAt={game.summary.updated_at} /></div>
+      <a class="game-cabinet__count" href={albumUrl(game.slug)}>{game.photos.length} 张存档 <span aria-hidden="true">→</span></a>
+    </div>
+  </article>)}
+</section>}
+<style>
+  .game-cabinet { scroll-margin-top: 100px; margin: 8px 0 72px; padding: 32px; border: 1px solid var(--st-border-strong); border-radius: 8px; background: linear-gradient(145deg, color-mix(in srgb, var(--st-life-primary) 6%, var(--st-bg-surface)), var(--st-bg-canvas)); }
+  .game-cabinet__header { display: flex; justify-content: space-between; align-items: end; gap: 24px; margin-bottom: 28px; }
+  .game-cabinet__header h2 { margin: 6px 0 0; font: 600 30px/1.3 var(--st-font-serif); }
+  .game-cabinet__header > p { margin: 0; color: var(--st-text-secondary); font-size: 14px; line-height: 1.8; }
+  .game-cabinet__frames { position: relative; display: grid; grid-template-columns: 1.65fr 1fr; grid-template-rows: repeat(2, 156px); gap: 12px; padding: 18px; border-radius: 5px; background: #0b141b; box-shadow: inset 0 0 0 1px #ffffff14, 0 12px 30px #0002; }
+  .game-cabinet__frame { position: relative; margin: 0; min-width: 0; overflow: hidden; border: 4px solid #242d32; background: #18222a; background-size: cover; background-position: center; }
+  .game-cabinet__frame--main { grid-row: span 2; }
+  .game-cabinet__frame :global(img) { width: 100%; height: 100%; object-fit: cover; transition: transform .4s; }
+  .game-cabinet__frame figcaption { position: absolute; inset: auto 0 0; display: flex; justify-content: space-between; padding: 18px 12px 8px; background: linear-gradient(transparent,#07111bcc); color: #f2e8d2; font: 11px var(--st-font-mono); letter-spacing: .12em; }
+  .game-cabinet__frames:hover :global(img) { transform: scale(1.035); }
+  .game-cabinet__frames:focus-visible { outline: 3px solid var(--st-life-primary); outline-offset: 5px; }
+  .game-cabinet__open { position: absolute; left: 40px; bottom: 54px; display: flex; gap: 24px; padding: 9px 14px; border: 1px solid #ebca805c; background: #0b141bdb; color: #f4e9ce; font: 13px var(--st-font-sans); }
+  .game-cabinet__label { display: flex; align-items: start; gap: 22px; padding-top: 24px; }
+  .game-cabinet__number { color: var(--st-life-primary); font: 36px/1.2 var(--st-font-pixel); }
+  .game-cabinet__badge { color: var(--st-life-primary); font: 11px var(--st-font-sans); letter-spacing: .09em; }
+  .game-cabinet__label h3 { margin: 8px 0; font-size: 24px; }
+  .game-cabinet__label p { margin: 0; }
+  .game-cabinet__label h3 + p { color: var(--st-text-secondary); font-size: 14px; line-height: 1.8; }
+  .game-cabinet__count { flex-shrink: 0; margin-left: auto; padding: 10px 0; color: var(--st-c-link); font-size: 13px; }
+  @media (max-width: 760px) { .game-cabinet { padding: 18px; } .game-cabinet__header > p { display: none; } .game-cabinet__frames { grid-template-columns: 1fr; grid-template-rows: 220px; } .game-cabinet__frame:not(:first-child) { display: none; } .game-cabinet__count, .game-cabinet__number { display: none; } }
+  @media (prefers-reduced-motion: reduce) { .game-cabinet__frame :global(img) { transition: none; } }
+</style>

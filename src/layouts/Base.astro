@@ -12,8 +12,8 @@ import brand from '../assets/field-notes/traveler-standing.png';
 import katexCss from 'katex/dist/katex.min.css?url';
 import { siteConfig } from '../site.config';
 import { productionBuild } from '../lib/deployment.mjs';
-interface Props { title?: string; description?: string; math?: boolean; image?: string }
-const { title = siteConfig.title, description = siteConfig.subtitle, math = false, image } = Astro.props;
+interface Props { title?: string; description?: string; math?: boolean; image?: string; companions?: boolean }
+const { title = siteConfig.title, description = siteConfig.subtitle, math = false, image, companions = true } = Astro.props;
 const notFound = ['/404.html', '/404'].includes(Astro.url.pathname);
 const pathname = Astro.url.pathname.replace(/\/$/, '').replace(/\.html$/, '');
 const canonical = new URL(pathname === '/index' ? '/' : pathname || '/', Astro.site);
@@ -55,7 +55,7 @@ const isCurrent = (href: string) => canonical.pathname === (href.replace(/\/$/, 
     <div class="field-shell">
       <a class="field-skip-link" href="#main-content">跳到正文</a>
       {theme.fireflies && <FieldFireflies />}
-      {theme.companions && <FieldCompanions />}
+      {theme.companions && companions && <FieldCompanions />}
       {theme.snowlin.enable && <FieldSnowlin client:idle />}
       {theme.featureGuide && theme.snowlin.enable && <FieldFeatureGuide client:idle />}
       <header class="field-nav">
@@ -104,9 +104,9 @@ const isCurrent = (href: string) => canonical.pathname === (href.replace(/\/$/, 
       </footer>
     </div>
     <script>
+      import { toggleTheme } from '../lib/theme';
       document.querySelector('#theme-toggle')?.addEventListener('click', () => {
-        const dark = document.documentElement.classList.toggle('dark');
-        try { localStorage.setItem('vueuse-color-scheme', dark ? 'dark' : 'light'); } catch {}
+        toggleTheme();
       });
       const backToTop = document.querySelector<HTMLButtonElement>('#back-to-top');
       function syncBackToTop() {

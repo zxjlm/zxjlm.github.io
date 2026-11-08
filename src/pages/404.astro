@@ -1,31 +1,63 @@
 ---
+import { Image } from 'astro:assets';
 import Base from '../layouts/Base.astro';
+import DriftBottle from '../components/DriftBottle.astro';
+import Campfire from '../components/Campfire.astro';
 import signpost from '../assets/field-notes/signpost-two.png';
 import traveler from '../assets/field-notes/traveler-camera.png';
 import { siteConfig } from '../site.config';
+const scenery = { '--lost-day': `url("${siteConfig.hero.desktop.light.preview}")`, '--lost-night': `url("${siteConfig.hero.desktop.dark.preview}")` };
 ---
-<Base title="未找到页面">
-  <section class="field-lost" aria-labelledby="field-lost-title">
-    <img class="field-lost__sign" src={signpost.src} alt="" />
-    <img class="field-lost__traveler" src={traveler.src} alt="" />
-    <div>
-      <p class="field-kicker">Lost in the field</p>
-      <h1 id="field-lost-title">这里已经超出地图范围。</h1>
-      <div class="field-lost__actions">
-        <a class="field-button field-button--dev" href="/">返回首页</a>
-        <a class="field-button" href={siteConfig.sections.archives.href}>查看归档</a>
-        <button class="field-button" type="button" id="go-back" hidden>后退一步</button>
-      </div>
+<Base title="迷路营地 · 未找到页面" description="这条路还没有留下足迹。回到营地，搜索手记，或捞起一封来自旧时光的信。" companions={false}>
+  <section class="lost-camp" aria-labelledby="field-lost-title">
+    <div class="lost-camp__scene" style={scenery}>
+      <span class="lost-camp__coordinate">404 / UNMAPPED</span>
+      <div class="lost-camp__sign"><Image src={signpost} width={132} alt="" /></div>
+      <div class="lost-camp__traveler"><Image src={traveler} width={116} alt="" /></div>
+      <div class="lost-camp__fire"><Campfire /></div>
+      <span class="lost-camp__caption">路走丢了，营火还在。</span>
     </div>
+    <div class="lost-camp__journal">
+      <p class="field-kicker">A small detour</p>
+      <p class="lost-camp__page">旅途中的第 404 号岔路</p>
+      <h1 id="field-lost-title">这条路，<br />还没有留下足迹。</h1>
+      <p class="lost-camp__copy">也许地图画错了，也许这条小径已经长满青草。<br />先在营地歇一会儿，再决定往哪里走。</p>
+      <div class="lost-camp__routes">
+        <a class="field-button field-button--dev" href="/">返回营地 <span aria-hidden="true">↗</span></a>
+        <a class="lost-camp__archive" href={siteConfig.sections.archives.href}>翻阅全部手记 →</a>
+      </div>
+      <form action="/search/" method="get" role="search" class="lost-camp__search">
+        <label for="lost-query">还记得要找的关键词吗？</label>
+        <div><input id="lost-query" type="search" name="q" placeholder="文章、地点，或一个念头…" maxlength="150" required /><button type="submit">寻找手记 →</button></div>
+      </form>
+    </div>
+    <div class="lost-camp__discovery"><DriftBottle /><div><p class="field-kicker">Let the lake decide</p><p>没有目的地也没关系。</p><span>捞起一封来信，让旧时光替你选一条路。</span></div></div>
   </section>
 </Base>
 <style>
-  #go-back[hidden] { display: none; }
+  .lost-camp { width: min(100%, 1080px); margin: 40px auto 72px; display: grid; grid-template-columns: 1fr 1.1fr; border: 1px solid var(--st-border-strong); border-radius: 8px; overflow: hidden; background: var(--st-bg-surface); box-shadow: 0 16px 60px #0001; }
+  .lost-camp__scene { position: relative; min-height: 510px; background: linear-gradient(0deg, #101d28c7, #101d280d 80%), var(--lost-day) center / cover; overflow: hidden; }
+  :global(.dark) .lost-camp__scene { background-image: linear-gradient(0deg, #08121fdd, #08121f11 80%), var(--lost-night); }
+  .lost-camp__coordinate { position: absolute; top: 24px; left: 24px; border: 1px solid #e6d7b347; padding: 8px 10px; color: #f0e5cf; background: #0b172b88; font: 11px var(--st-font-pixel); letter-spacing: .12em; }
+  .lost-camp__sign { position: absolute; bottom: 128px; left: 24px; transform: rotate(-5deg); }
+  .lost-camp__traveler { position: absolute; bottom: 112px; left: 41%; }
+  .lost-camp__sign img, .lost-camp__traveler img { image-rendering: pixelated; filter: drop-shadow(0 12px 10px #0005); }
+  .lost-camp__fire { position: absolute; bottom: 52px; right: 18px; }
+  .lost-camp__caption { position: absolute; bottom: 24px; left: 24px; color: #dfd1b5; font-size: 13px; }
+  .lost-camp__journal { padding: 48px 40px; }
+  .lost-camp__page { color: var(--st-text-secondary); font: 12px var(--st-font-sans); margin: 22px 0 12px; }
+  .lost-camp h1 { margin: 0 0 20px; font: 650 clamp(28px, 3.5vw, 40px)/1.4 var(--st-font-serif); letter-spacing: -.02em; }
+  .lost-camp__copy { color: var(--st-text-secondary); font-size: 14px; line-height: 2; }
+  .lost-camp__routes { display: flex; flex-wrap: wrap; align-items: center; gap: 24px; margin-top: 28px; }
+  .lost-camp__routes .field-button { font: 14px var(--st-font-sans); }
+  .lost-camp__archive { color: var(--st-c-link); font-size: 13px; }
+  .lost-camp__search { margin-top: 32px; padding-top: 22px; border-top: 1px dashed var(--st-border-strong); }
+  .lost-camp__search label { display: block; margin-bottom: 12px; color: var(--st-text-secondary); font-size: 13px; }
+  .lost-camp__search > div { display: flex; border: 1px solid var(--st-border-strong); border-radius: 4px; overflow: hidden; background: var(--st-bg-canvas); }
+  .lost-camp__search input { width: 100%; min-width: 0; border: 0; padding: 12px; background: transparent; color: var(--st-text-primary); font: 13px var(--st-font-sans); }
+  .lost-camp__search button { flex-shrink: 0; border: 0; border-left: 1px solid var(--st-border-default); padding: 0 14px; color: var(--st-c-link); background: var(--st-bg-soft); font: 13px var(--st-font-sans); cursor: pointer; }
+  .lost-camp__discovery { grid-column: 1 / -1; display: flex; align-items: center; gap: 32px; padding: 20px 40px; border-top: 1px solid var(--st-border-default); background: var(--st-bg-canvas); }
+  .lost-camp__discovery p { margin: 0 0 8px; }
+  .lost-camp__discovery span { color: var(--st-text-secondary); font-size: 13px; }
+  @media (max-width: 760px) { .lost-camp { grid-template-columns: 1fr; margin-top: 12px; } .lost-camp__scene { min-height: 300px; } .lost-camp__journal { padding: 28px 22px; } .lost-camp__discovery { padding: 22px; gap: 12px; flex-wrap: wrap; } }
 </style>
-<script>
-  const back = document.querySelector<HTMLButtonElement>('#go-back');
-  if (back && history.length > 1) {
-    back.hidden = false;
-    back.addEventListener('click', () => history.back());
-  }
-</script>

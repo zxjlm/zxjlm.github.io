@@ -1,12 +1,15 @@
 ---
 import Base from '../../layouts/Base.astro';
 import AlbumImage from '../../components/AlbumImage.astro';
+import AlbumDates from '../../components/AlbumDates.astro';
+import GamePhotoCabinet from '../../components/GamePhotoCabinet.astro';
 import { siteConfig } from '../../site.config';
-import { albumCoverSources, albumDate, albums, albumUrl } from '../../lib/albums';
+import { albumCoverSources, albumDetail, albumPhotos, albums, albumUrl } from '../../lib/albums';
 
 const { available, entries } = albums();
+const realWorld = entries.filter(album => !siteConfig.albums.gamePhotography.some(game => game.slug === album.slug));
 ---
-<Base title={siteConfig.albums.title}>
+<Base title={siteConfig.albums.title} companions={false}>
   <div class="field-catalog argus-albums">
     <header class="field-catalog__header">
       <p class="field-kicker">Albums</p>
@@ -15,11 +18,12 @@ const { available, entries } = albums();
     </header>
     {!available && <p class="argus-album-empty">相册列表暂时无法加载。</p>}
     {available && !entries.length && <p class="argus-album-empty">这里还没有公开相册。</p>}
-    {entries.length > 0 && <div class="argus-albums__list" data-count={entries.length}>
-      {entries.map((album, index) => {
+    <GamePhotoCabinet entries={entries} />
+    {realWorld.length > 0 && <section aria-labelledby="real-world-title"><div class="field-section__head"><div><p class="field-kicker">Out in the world</p><h2 class="field-section__title" id="real-world-title">日常与远行</h2><p class="field-section__summary">用脚步丈量，也用快门记住。</p></div></div><div class="argus-albums__list" data-count={realWorld.length}>
+      {realWorld.map((album, index) => {
         const [cover = '', fallback] = albumCoverSources(album);
-        const date = album.published_at || album.updated_at;
-        const dateLabel = albumDate(date);
+        const detail = albumDetail(album);
+        const photos = detail ? albumPhotos(detail) : [];
         return (
           <article class="argus-album-card">
             <a class="argus-album-card__link" href={albumUrl(album.slug)} aria-label={`打开相册 ${album.title}`}></a>
@@ -32,11 +36,11 @@ const { available, entries } = albums();
               </div>
               <h2>{album.title}</h2>
               {typeof album.description === 'string' && album.description && <p>{album.description}</p>}
-              {dateLabel && <time datetime={date}>{dateLabel}</time>}
+              <AlbumDates photos={photos} publishedAt={album.published_at} updatedAt={album.updated_at} />
             </div>
           </article>
         );
       })}
-    </div>}
+    </div></section>}
   </div>
 </Base>
