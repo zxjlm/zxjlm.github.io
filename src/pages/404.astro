@@ -1,21 +1,18 @@
 ---
 import { Image } from 'astro:assets';
 import Base from '../layouts/Base.astro';
-import DriftBottle from '../components/DriftBottle.astro';
-import Campfire from '../components/Campfire.astro';
 import signpost from '../assets/field-notes/signpost-two.png';
 import traveler from '../assets/field-notes/traveler-camera.png';
 import { siteConfig } from '../site.config';
 const scenery = { '--lost-day': `url("${siteConfig.hero.desktop.light.preview}")`, '--lost-night': `url("${siteConfig.hero.desktop.dark.preview}")` };
 ---
-<Base title="迷路营地 · 未找到页面" description="这条路还没有留下足迹。回到营地，搜索手记，或捞起一封来自旧时光的信。" companions={false}>
+<Base title="迷路营地 · 未找到页面" description="这条路还没有留下足迹。回到营地，翻阅归档，或搜索你想找的手记。" companions={false}>
   <section class="lost-camp" aria-labelledby="field-lost-title">
     <div class="lost-camp__scene" style={scenery}>
       <span class="lost-camp__coordinate">404 / UNMAPPED</span>
       <div class="lost-camp__sign"><Image src={signpost} width={132} alt="" /></div>
       <div class="lost-camp__traveler"><Image src={traveler} width={116} alt="" /></div>
-      <div class="lost-camp__fire"><Campfire /></div>
-      <span class="lost-camp__caption">路走丢了，营火还在。</span>
+      <span class="lost-camp__caption">路走丢了，营地还在。</span>
     </div>
     <div class="lost-camp__journal">
       <p class="field-kicker">A small detour</p>
@@ -31,7 +28,6 @@ const scenery = { '--lost-day': `url("${siteConfig.hero.desktop.light.preview}")
         <div><input id="lost-query" type="search" name="q" placeholder="文章、地点，或一个念头…" maxlength="150" required /><button type="submit">寻找手记 →</button></div>
       </form>
     </div>
-    <div class="lost-camp__discovery"><DriftBottle /><div><p class="field-kicker">Let the lake decide</p><p>没有目的地也没关系。</p><span>捞起一封来信，让旧时光替你选一条路。</span></div></div>
   </section>
 </Base>
 <style>
@@ -42,7 +38,6 @@ const scenery = { '--lost-day': `url("${siteConfig.hero.desktop.light.preview}")
   .lost-camp__sign { position: absolute; bottom: 128px; left: 24px; transform: rotate(-5deg); }
   .lost-camp__traveler { position: absolute; bottom: 112px; left: 41%; }
   .lost-camp__sign img, .lost-camp__traveler img { image-rendering: pixelated; filter: drop-shadow(0 12px 10px #0005); }
-  .lost-camp__fire { position: absolute; bottom: 52px; right: 18px; }
   .lost-camp__caption { position: absolute; bottom: 24px; left: 24px; color: #dfd1b5; font-size: 13px; }
   .lost-camp__journal { padding: 48px 40px; }
   .lost-camp__page { color: var(--st-text-secondary); font: 12px var(--st-font-sans); margin: 22px 0 12px; }
@@ -56,8 +51,5 @@ const scenery = { '--lost-day': `url("${siteConfig.hero.desktop.light.preview}")
   .lost-camp__search > div { display: flex; border: 1px solid var(--st-border-strong); border-radius: 4px; overflow: hidden; background: var(--st-bg-canvas); }
   .lost-camp__search input { width: 100%; min-width: 0; border: 0; padding: 12px; background: transparent; color: var(--st-text-primary); font: 13px var(--st-font-sans); }
   .lost-camp__search button { flex-shrink: 0; border: 0; border-left: 1px solid var(--st-border-default); padding: 0 14px; color: var(--st-c-link); background: var(--st-bg-soft); font: 13px var(--st-font-sans); cursor: pointer; }
-  .lost-camp__discovery { grid-column: 1 / -1; display: flex; align-items: center; gap: 32px; padding: 20px 40px; border-top: 1px solid var(--st-border-default); background: var(--st-bg-canvas); }
-  .lost-camp__discovery p { margin: 0 0 8px; }
-  .lost-camp__discovery span { color: var(--st-text-secondary); font-size: 13px; }
-  @media (max-width: 760px) { .lost-camp { grid-template-columns: 1fr; margin-top: 12px; } .lost-camp__scene { min-height: 300px; } .lost-camp__journal { padding: 28px 22px; } .lost-camp__discovery { padding: 22px; gap: 12px; flex-wrap: wrap; } }
+  @media (max-width: 760px) { .lost-camp { grid-template-columns: 1fr; margin-top: 12px; } .lost-camp__scene { min-height: 300px; } .lost-camp__journal { padding: 28px 22px; } }
 </style>

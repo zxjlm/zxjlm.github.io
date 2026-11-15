@@ -4,8 +4,6 @@ import { siteConfig } from '../site.config';
 import { posts, postUrl, formatDate } from '../lib/posts';
 import { isLife } from '../lib/entries';
 import HomeAlbumFinds from '../components/HomeAlbumFinds.astro';
-import DriftBottle from '../components/DriftBottle.astro';
-import Campfire from '../components/Campfire.astro';
 import devIcon from '../assets/field-notes/icon-dev.png';
 import lifeIcon from '../assets/field-notes/icon-life.png';
 import cameraIcon from '../assets/field-notes/icon-camera.png';
@@ -30,8 +28,6 @@ const previewImages = {
       <img id="hero-full" class="field-hero__image field-hero__image--full" alt="" aria-hidden="true" />
       <div class="field-hero__overlay"></div>
       <div class="field-hero__content"><p class="field-kicker">Field notes</p><h1 id="field-hero-title" class="field-hero__title">{siteConfig.title}</h1><p class="field-hero__subtitle">{siteConfig.subtitle}</p><p class="field-hero__copy">思考、记录、无限进步。</p><div class="field-hero__actions"><a class="field-button field-button--dev" href={siteConfig.sections.tech.href}>DEV LOG</a><a class="field-button field-button--life" href={siteConfig.sections.notes.href}>LIFE LOG</a></div></div>
-      <div class="field-hero__bottle"><DriftBottle /></div>
-      <div class="field-hero__campfire"><Campfire /></div>
     </section>
     <section class="field-section" aria-labelledby="field-latest-title">
       <div class="field-section__head"><div><p class="field-kicker">Latest articles</p><h2 id="field-latest-title" class="field-section__title">Journal</h2><p class="field-section__summary">冒险日志</p></div></div>
@@ -48,10 +44,6 @@ const previewImages = {
   </div>
 </Base>
 <style>
-  .field-hero__bottle, .field-hero__campfire { position: absolute; bottom: 34px; z-index: 2; }
-  .field-hero__bottle { left: max(28px, calc(50% - 420px)); }
-  .field-hero__campfire { right: max(28px, calc(50% - 420px)); }
-  @media (max-width: 760px) { .field-hero__bottle, .field-hero__campfire { display: none; } }
   .field-hero__image--preview {
     background: var(--hero-desktop-light) center bottom / cover no-repeat;
   }

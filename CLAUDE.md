@@ -2,6 +2,10 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
+## UI design scope
+
+除非显式指定手机端的优化，否则平时设计应当仅考虑电脑端的使用体验。这是为了不让 `兼容` 成为限制 UI 设计发挥的枷锁。
+
 ## Commands
 
 ```bash

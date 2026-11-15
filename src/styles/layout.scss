@@ -1694,6 +1694,22 @@ html:not(.dark) .field-hero__copy {
     transform var(--st-duration-fast) var(--st-ease-standard);
 }
 
+.field-post__toc-link[aria-current='location'] {
+  border-radius: var(--st-radius-sm);
+  background: color-mix(in srgb, var(--st-c-link) 12%, var(--st-bg-surface));
+  box-shadow: inset 3px 0 0 var(--st-c-link);
+  color: var(--st-c-link);
+  font-weight: 600;
+}
+
+@media (min-width: 861px) {
+  .field-post__toc-card {
+    position: sticky;
+    top: 92px;
+    align-self: start;
+  }
+}
+
 .field-post__toc-link--level-3 {
   padding-left: 14px;
 }

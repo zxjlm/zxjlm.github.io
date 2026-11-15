@@ -7,6 +7,48 @@
     desktop.addEventListener('change', syncToc);
   }
   const article = document.querySelector('#article-content');
+  const tocNav = toc?.querySelector<HTMLElement>('.field-post__toc');
+  if (article && tocNav) {
+    const sections = [...tocNav.querySelectorAll<HTMLAnchorElement>('a[href^="#"]')]
+      .flatMap(link => {
+        const heading = document.getElementById(decodeURIComponent(link.hash.slice(1)));
+        return heading && article.contains(heading) ? [{ link, heading }] : [];
+      });
+    const header = document.querySelector('.field-nav');
+    let activeLink: HTMLAnchorElement | undefined;
+    let frame = 0;
+    const updateCurrentSection = () => {
+      frame = 0;
+      // Match the heading anchor offset, including the sticky site navigation.
+      const readingLine = Math.max(100, (header?.getBoundingClientRect().bottom ?? 0) + 16) + 1;
+      let current = sections[0];
+      for (const section of sections) {
+        if (section.heading.getBoundingClientRect().top > readingLine) break;
+        current = section;
+      }
+      if (!current || activeLink === current.link) return;
+      activeLink?.removeAttribute('aria-current');
+      activeLink = current.link;
+      activeLink.setAttribute('aria-current', 'location');
+
+      // Scroll only the TOC panel; never move the article or keyboard focus.
+      if (toc?.open) {
+        const panel = tocNav.getBoundingClientRect();
+        const item = activeLink.getBoundingClientRect();
+        if (item.top < panel.top) tocNav.scrollTop += item.top - panel.top;
+        else if (item.bottom > panel.bottom) tocNav.scrollTop += item.bottom - panel.bottom;
+      }
+    };
+    const scheduleUpdate = () => {
+      if (!frame) frame = requestAnimationFrame(updateCurrentSection);
+    };
+    window.addEventListener('scroll', scheduleUpdate, { passive: true });
+    window.addEventListener('resize', scheduleUpdate);
+    window.addEventListener('hashchange', scheduleUpdate);
+    window.addEventListener('pageshow', scheduleUpdate);
+    new ResizeObserver(scheduleUpdate).observe(article);
+    scheduleUpdate();
+  }
   for (const heading of article?.querySelectorAll<HTMLElement>('h1[id], h2[id], h3[id], h4[id], h5[id], h6[id]') ?? []) {
     if (!heading.id) continue;
     const anchor = document.createElement('a');

@@ -125,16 +125,19 @@
   samp,
   pre,
   div[class*='language-'] {
-    @include pixel-type;
-    font-size: 13px;
+    font-family: var(--st-font-mono);
+    font-size: 15px;
+    font-weight: 400;
+    font-synthesis: initial;
+    -webkit-font-smoothing: auto;
+    -moz-osx-font-smoothing: auto;
     letter-spacing: 0;
     line-height: 1.7;
   }
 
   code:not(pre > code) {
-    font-size: 11px;
-    letter-spacing: 0.04em;
-    line-height: 1.4;
+    font-size: 0.9em;
+    line-height: inherit;
   }
 }
 

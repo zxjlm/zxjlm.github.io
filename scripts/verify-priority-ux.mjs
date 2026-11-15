@@ -63,6 +63,49 @@ try {
       assert.ok(await page.locator('.field-ai-disclosure ol').isVisible());
       await page.getByRole('navigation', { name: '文章目录' }).getByRole('link').first().click();
       assert.ok(new URL(page.url()).hash);
+      if (width === 1280) {
+        const links = page.locator('.field-post__toc-link');
+        const current = page.locator('.field-post__toc-link[aria-current="location"]');
+        const middle = Math.floor(await links.count() / 2);
+        const middleHash = await links.nth(middle).evaluate(el => el.hash);
+        const expectCurrent = async hash => {
+          await page.waitForFunction(hash => {
+            const active = document.querySelectorAll('.field-post__toc-link[aria-current="location"]');
+            return active.length === 1 && active[0].hash === hash;
+          }, hash);
+        };
+        await links.nth(middle).click();
+        await expectCurrent(middleHash);
+        const activeStyle = await current.evaluate(el => ({
+          color: getComputedStyle(el).color,
+          marker: getComputedStyle(el).boxShadow,
+        }));
+        assert.notEqual(activeStyle.color, await links.first().evaluate(el => getComputedStyle(el).color));
+        assert.notEqual(activeStyle.marker, 'none', 'Current chapter needs a non-color visual marker');
+        const firstHash = await links.first().evaluate(el => el.hash);
+        await page.evaluate(hash => {
+          const heading = document.getElementById(decodeURIComponent(hash.slice(1)));
+          window.scrollTo(0, heading.getBoundingClientRect().top + scrollY - 100);
+        }, firstHash);
+        await expectCurrent(firstHash);
+        assert.ok(await current.evaluate(el => {
+          const item = el.getBoundingClientRect();
+          const panel = el.closest('nav').getBoundingClientRect();
+          return item.top >= panel.top - 1 && item.bottom <= panel.bottom + 1;
+        }), 'Current chapter should remain visible inside the TOC');
+        assert.ok((await toc.boundingBox()).y >= 68, 'Desktop TOC should remain below the site navigation');
+        await page.goto(at(article) + middleHash);
+        await expectCurrent(middleHash);
+        await page.goto(at('/posts/2026-07-14-vps-proxy'));
+        const codeStyles = await page.locator('#article-content').evaluate(el => {
+          const inline = getComputedStyle(el.querySelector('p code'));
+          const block = getComputedStyle(el.querySelector('pre code'));
+          return { inlineFont: inline.fontFamily, inlineSize: parseFloat(inline.fontSize), blockFont: block.fontFamily, blockSize: parseFloat(block.fontSize) };
+        });
+        assert.doesNotMatch(codeStyles.inlineFont + codeStyles.blockFont, /Departure Mono|Cubic 11/);
+        assert.ok(codeStyles.inlineSize >= 15 && codeStyles.blockSize >= 15, 'Code should use readable sizes');
+        assert.match(await page.locator('.field-kicker').first().evaluate(el => getComputedStyle(el).fontFamily), /Departure Mono/, 'Short decorative labels should retain pixel lettering');
+      }
       await context.close();
     }
   }

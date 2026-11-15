@@ -6,7 +6,7 @@ img { height: auto; }
 summary { cursor: pointer; }
 .markdown-body { min-width: 0; }
 .markdown-body img { display: block; max-width: 100%; height: auto; margin: 1.5em auto; }
-.markdown-body pre { overflow-x: auto; padding: 1rem; font-size: 13px; line-height: 1.6; }
+.markdown-body pre { overflow-x: auto; padding: 1rem; font-size: 15px; line-height: 1.7; }
 .markdown-body pre code { background: none; padding: 0; }
 .markdown-body table { border-collapse: collapse; }
 .markdown-body th, .markdown-body td { padding: .5rem .8rem; border: 1px solid var(--st-border-default); }

@@ -40,7 +40,7 @@ html.dark {
     'Chinese Quotes', 'Source Serif 4', 'Source Han Serif SC', 'Noto Serif CJK SC', 'Noto Serif SC', 'Songti SC',
     'STSong', SimSun, serif;
   --st-font-pixel: 'Departure Mono', 'Cubic 11', ui-monospace, monospace;
-  --st-font-mono: 'Departure Mono', 'Cubic 11', 'SFMono-Regular', Consolas, ui-monospace, monospace;
+  --st-font-mono: ui-monospace, 'SFMono-Regular', Menlo, Consolas, 'Liberation Mono', monospace;
   --va-c-bg: var(--st-bg-canvas);
   --va-c-bg-soft: var(--st-bg-surface);
   --va-c-bg-mute: var(--st-bg-elevated);
